@@ -10,7 +10,7 @@ It serves a local OpenAI-compatible API (`127.0.0.1:8888` keyless, or `0.0.0.0` 
 |---|---|
 | **Model Weights** | [BobClawblaw/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg](https://huggingface.co/BobClawblaw/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg) @ `b2480ded3de7` (~21 GB on disk) |
 | **DFlash2 Drafter** | [meta-models/Muse-Glimmer-1.5-30B-INT4-assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant) @ `1966a87abdb3` (~1.63 GiB VRAM) |
-| **Engine Commit** | [TensorFold PR #11056 (`859b7d3680`)](https://github.com/ashhart/TensorFold/pull/11056) (CUDA `sm_120`) |
+| **Engine Commit** | [TensorFold PR #11056 (`bcdb40edb8`)](https://github.com/ashhart/TensorFold/pull/11056) (CUDA `sm_120`) |
 | **Hardware Needed** | **1× NVIDIA RTX 5090 (32 GB VRAM)** + 32 GB+ host RAM (for mapped embeddings + 24 GiB host prefix cache) |
 | **VRAM Footprint** | **31,082 / 32,607 MiB** (1,090 MiB free) with **1,048,576 verbatim BF16 KV** + EXL3 4bpw + DFlash2 + Vision |
 | **Decode Speed** | **171.5 tok/s** drafted vs **54.0 tok/s** plain (**3.18×**; **307.6 tok/s / 5.71×** structured), **4/4 bit-exact greedy parity** |
