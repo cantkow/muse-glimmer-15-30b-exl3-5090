@@ -1,0 +1,59 @@
+# Recipe defaults. `local.toml` next to this file overrides them for this host (copy local.example.toml);
+# an upper-case environment variable overrides both (e.g. HOST=0.0.0.0 API_KEY=apikey python3 -m cuda up).
+
+[model]
+# Uniform 4.00 bpw EXL3 (`mcg` codebook) quant of Muse-Glimmer-1.5-30B (52 layers: 39 sliding-window
+# RoPE + 13 full-attention NoPE, 50-layer BF16 ViT vision tower, mapped host embeddings for 0-VRAM
+# embed_tokens). ~21 GB on disk; fits 1,048,576 (1M) verbatim BF16 KV + DFlash2 + vision in 31.1 GiB VRAM.
+repo = "BobClawblaw/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg"
+revision = "b2480ded3de77a03ae06a054f95e92229fcba715"
+served_name = "Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg"
+model_dir = ""                   # optional pre-staged checkpoint directory; empty downloads the pinned HF snapshot
+
+# External block-16 DFlash2 speculative drafter (~1.63 GiB VRAM, tree speculative verification).
+drafter_repo = "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant"
+drafter_revision = "1966a87abdb368b106ae19d1382667ecf6d0b928"
+drafter_dir = ""                 # optional pre-staged drafter directory; empty uses pinned HF snapshot
+
+# Bundled chat template adds true 0-thought `--no-thinking` (closes an empty `to=self` block when
+# enable_thinking=false while staying byte-identical to upstream when enable_thinking=true).
+# Set chat_template = "" to use the checkpoint's unmodified chat_template.jinja.
+chat_template = "templates/chat_template_nothink.jinja"
+
+[engine]
+# Muse-Glimmer-1.5 EXL3 CUDA + DFlash2 + ViT vision + 1M context + ATEM tool grammar
+# (upstream PR: https://github.com/ashhart/TensorFold/pull/11056).
+tensorfold_repo = "https://github.com/ashhart/TensorFold.git"
+tensorfold_branch = "refs/pull/11056/head"
+tensorfold_sha = "0938d5a38a8a96b2a68c4ed4aba2b3f5e14798ed"
+tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
+zig = "~/.local/bin/zig"         # Zig 0.17.0 (.zig-version in the checkout)
+nvcc = "/usr/local/cuda/bin/nvcc"
+sm = 120                         # NVIDIA Blackwell RTX 5090 (sm_120); use 121 for DGX Spark GB10
+binary = ""                      # optional prebuilt tensorfold-native to serve with instead of the pinned build
+lib_dir = ""                     # optional dir with prebuilt libturbojpeg.so.0 / libwebpdecoder.so.3 / libtfgrammar.so
+build_codecs = true              # when vision=true, build pinned libjpeg-turbo 3.1.4.1 & libwebp 1.6.0 into ../lib if missing
+
+[local]
+host = "127.0.0.1"               # loopback allows keyless access; set host = "0.0.0.0" with api_key = "..." for LAN
+port = 8888
+hf_cache = "~/.cache/huggingface"
+tf_cache = "~/.cache/tensorfold-muse-glimmer-15-30b-exl3"
+
+[serve]
+profile = "chat"                 # chat (DFlash2 tree speculative drafts) | reference (--no-drafts, plain target decode)
+vision = true                    # 50-layer host-streamed CUDA ViT vision tower (--vision, 0 permanent VRAM, up to 4 images/req)
+context = 1048576                # full 1M verbatim BF16 KV window fits 32 GB RTX 5090 with --vision + DFlash2
+parallel = 1                     # 1 stream fits 1M verbatim BF16 KV + vision + DFlash2 in 32 GB VRAM
+drafts = true                    # enable DFlash2 tree speculative decoding (3.18x average, 4/4 bit-exact greedy parity)
+drafter = "dflash2"              # dflash2 | none
+thinking = false                 # default to 0-thought direct replies (callers can pass enable_thinking=true per request)
+max_tokens = 16384
+temperature = "0.3"              # preserves high DFlash2 acceptance (5-8 tok/round) while staying natural
+prompt_cache_gib = 24.0          # host RAM prefix cache (0.23s warm TTFT at 29K context; 0 VRAM)
+loop_guard = false
+dashboard = false
+api_key = ""
+extra_args = ""
+extra_env = ""
+min_vram_mib = 31000

@@ -1,0 +1,30 @@
+# Host-local overrides (copy to local.toml; gitignored).
+
+[model]
+# Optional pre-staged local EXL3 4bpw checkpoint directory (empty downloads the pinned HF snapshot automatically).
+# model_dir = "/path/to/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg"
+# Optional pre-staged DFlash2 drafter directory (empty uses pinned HF cache snapshot).
+# drafter_dir = "/path/to/Muse-Glimmer-1.5-30B-INT4-assistant"
+# Set chat_template = "" to use the checkpoint's stock chat_template.jinja instead of templates/chat_template_nothink.jinja.
+# chat_template = "templates/chat_template_nothink.jinja"
+
+[engine]
+# zig = "~/.local/bin/zig"
+# nvcc = "/usr/local/cuda/bin/nvcc"
+# tensorfold_src = "/path/to/TensorFold"
+# binary = "/path/to/tensorfold-native"
+# lib_dir = "/path/to/tensorfold-native-libs"
+
+[local]
+host = "127.0.0.1"
+port = 8888
+# hf_cache = "~/.cache/huggingface"
+# tf_cache = "~/.cache/tensorfold-muse-glimmer-15-30b-exl3"
+
+[serve]
+# vision = true
+# context = 1048576
+# drafter = "dflash2"   # "dflash2" | "none"
+# thinking = false
+# prompt_cache_gib = 24.0
+# api_key = ""          # required by TensorFold 1.4.7+ when binding non-loopback host = "0.0.0.0"
