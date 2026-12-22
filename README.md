@@ -10,7 +10,7 @@ It serves a local OpenAI-compatible API (`127.0.0.1:8888` keyless, or `0.0.0.0` 
 |---|---|
 | **Model Weights** | [BobClawblaw/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg](https://huggingface.co/BobClawblaw/Muse-Glimmer-1.5-30B-EXL3-4bpw-mcg) @ `b2480ded3de7` (~21 GB on disk) |
 | **DFlash2 Drafter** | [meta-models/Muse-Glimmer-1.5-30B-INT4-assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-INT4-assistant) @ `1966a87abdb3` (~1.63 GiB VRAM) |
-| **Engine Commit** | [TensorFold PR #11056 (`bcdb40edb8`)](https://github.com/ashhart/TensorFold/pull/11056) (CUDA `sm_120`) |
+| **Engine Commit** | [TensorFold PR #11056 (`4141c74a48`)](https://github.com/ashhart/TensorFold/pull/11056) (CUDA `sm_120`) |
 | **Hardware Needed** | **1× NVIDIA RTX 5090 (32 GB VRAM)** + 32 GB+ host RAM (for mapped embeddings + 24 GiB host prefix cache) |
 | **VRAM Footprint** | **31,082 / 32,607 MiB** (1,090 MiB free) with **1,048,576 verbatim BF16 KV** + EXL3 4bpw + DFlash2 + Vision |
 | **Decode Speed** | **171.5 tok/s** drafted vs **54.0 tok/s** plain (**3.18×**; **307.6 tok/s / 5.71×** structured), **4/4 bit-exact greedy parity** |
@@ -105,8 +105,7 @@ Measured on 1× NVIDIA RTX 5090 (32 GB) with `recipe-harness logic` (`tensorfold
 
 - **Mapped host embeddings:** `embed_tokens` (2.51 GiB BF16) is pinned in zero-copy mapped host memory (`HostBuffer.allocMapped`), keeping it completely out of VRAM with negligible per-token lookup overhead.
 - **Host-streamed 50-layer CUDA ViT:** Vision weights stay mmap'd in host RAM (0 permanent VRAM); a single layer slab + transient scratch are allocated only during image encoding and immediately freed.
-- **Transient EXL3 prefill slab:** On prefill chunks `> 128` rows, EXL3 trellis weights unpack once per 1,024-row chunk into a lazily allocated ~370 MiB slab for `cuBLASLt` FP16×FP16→FP32 Tensor-Core GEMM + exact 128-pt FWHT epilogue, and the slab is released before ViT vision encoding.
-- **Exact 0-ULP decode & tree verify:** All `<= 128`-row passes stay on `cuda.exl3.Dense` (PDL + CUDA Graphs) with uniform 16-row Split-KV attention (`64` full / `8` sliding splits) and bit-exact tree RoPE/attention reductions.
+- **Uniform 0-ULP EXL3 decode, prefill & tree verify:** All EXL3 projections run uniformly on contracted `cuda.exl3.Dense` (128-row blocks with 0-ULP seam parity, PDL + CUDA Graphs), paired with uniform 16-row BF16 `lm_head` tiles, 16-row Split-KV attention (`64` full / `8` sliding splits), and bit-exact tree RoPE/attention reductions.
 
 ## License
 

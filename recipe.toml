@@ -25,7 +25,7 @@ chat_template = "templates/chat_template_nothink.jinja"
 # (upstream PR: https://github.com/ashhart/TensorFold/pull/11056).
 tensorfold_repo = "https://github.com/ashhart/TensorFold.git"
 tensorfold_branch = "refs/pull/11056/head"
-tensorfold_sha = "bcdb40edb800055fab419720f5f6264b753db75c"
+tensorfold_sha = "4141c74a489de957fdc069599706a6a5a95ff768"
 tensorfold_src = ""              # optional local TensorFold checkout; `build` adds a detached worktree under tf_cache
 zig = "~/.local/bin/zig"         # Zig 0.17.0 (.zig-version in the checkout)
 nvcc = "/usr/local/cuda/bin/nvcc"
